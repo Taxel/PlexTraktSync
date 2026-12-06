@@ -2,12 +2,17 @@ from __future__ import annotations
 
 from functools import partial
 
-import click
+from rich.text import Text
 
-title = partial(click.style, fg="yellow")
-prompt = partial(click.style, fg="yellow")
-success = partial(click.style, fg="green")
-error = partial(click.style, fg="red")
-comment = partial(click.style, fg="bright_cyan")
-disabled = partial(click.style, fg="blue")
-highlight = partial(click.style, fg="bright_white")
+
+def _styled(text: str, style: str) -> Text:
+    return Text(str(text), style=style)
+
+
+title = partial(_styled, style="yellow")
+prompt = partial(_styled, style="yellow")
+success = partial(_styled, style="green")
+error = partial(_styled, style="red")
+comment = partial(_styled, style="bright_cyan")
+disabled = partial(_styled, style="blue")
+highlight = partial(_styled, style="bright_white")
