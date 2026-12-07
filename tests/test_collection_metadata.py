@@ -1,7 +1,7 @@
 #!/usr/bin/env python3 -m pytest
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -11,7 +11,7 @@ from tests.conftest import make
 testdata = [
     (
         make(
-            addedAt=datetime(1999, 1, 1, tzinfo=timezone.utc),
+            addedAt=datetime(1999, 1, 1, tzinfo=UTC),
             media=[
                 make(
                     width=1280,
@@ -28,7 +28,7 @@ testdata = [
     ),
     (
         make(
-            addedAt=datetime(1999, 1, 1, tzinfo=timezone.utc),
+            addedAt=datetime(1999, 1, 1, tzinfo=UTC),
             media=[
                 make(
                     width=1280,

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from os.path import exists
 
 from plextraktsync.factory import factory
@@ -18,7 +18,7 @@ def trakt_token_expiry():
             expires_at = json.load(fp).get("OAUTH_EXPIRES_AT")
         if not expires_at:
             return None
-        return datetime.fromtimestamp(int(expires_at), tz=timezone.utc)
+        return datetime.fromtimestamp(int(expires_at), tz=UTC)
     except (OSError, ValueError, TypeError):
         return None
 

@@ -378,7 +378,7 @@ class PlexLibraryItem(RichMarkup):
         if not date:
             return None
         try:
-            return date.astimezone(datetime.timezone.utc)
+            return date.astimezone(datetime.UTC)
         except OSError:
             # python on Windows cannot find tz for pre-epoch dates
             # https://github.com/python/cpython/issues/80940
