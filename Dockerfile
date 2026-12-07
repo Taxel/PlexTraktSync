@@ -10,6 +10,7 @@ FROM base AS tools
 RUN apk add util-linux shadow
 WORKDIR /dist
 RUN <<eot
+set -eu
 install -d ./usr/bin ./usr/lib
 install -p /usr/bin/setpriv ./usr/bin
 install -p /usr/lib/libcap-ng.so.0 ./usr/lib
