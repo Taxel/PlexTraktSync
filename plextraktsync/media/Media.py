@@ -103,10 +103,7 @@ class Media(RichMarkup):
             if show_path is None:
                 return None
 
-            return (
-                f"{base_url}/shows/{show_path}"
-                f"?season={self.season_number}&view=episode&episode={self.episode_number}"
-            )
+            return f"{base_url}/shows/{show_path}?season={self.season_number}&view=episode&episode={self.episode_number}"
 
         if self.type == "season":
             show_path = self.show_trakt_path

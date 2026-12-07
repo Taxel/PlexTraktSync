@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import NamedTuple
 
 from trakt.utils import timestamp
@@ -54,14 +54,6 @@ class Rating(NamedTuple):
             return None
 
         if isinstance(rated_at, str):
-            try:
-                rated_at = datetime.fromisoformat(rated_at)
-            except ValueError:
-                # Handle older Python < 3.11
-                rated_at = (
-                    datetime.strptime(rated_at, "%Y-%m-%dT%H:%M:%S.%fZ")
-                    # https://stackoverflow.com/questions/3305413/how-to-preserve-timezone-when-parsing-date-time-strings-with-strptime/63988322#63988322
-                    .replace(tzinfo=timezone.utc)
-                )
+            rated_at = datetime.fromisoformat(rated_at)
 
         return cls(rating, rated_at)
