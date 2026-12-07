@@ -1,6 +1,6 @@
 # syntax = docker/dockerfile:1.3-labs
 ARG PYTHON_VERSION=3.13
-ARG ALPINE_VERSION=3.21
+ARG ALPINE_VERSION=3.22
 FROM python:$PYTHON_VERSION-alpine$ALPINE_VERSION AS base
 ENV PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
 WORKDIR /app
@@ -12,7 +12,7 @@ WORKDIR /dist
 RUN <<eot
 set -eu
 install -d ./usr/bin ./usr/lib
-install -p /usr/bin/setpriv ./usr/bin
+install -p /bin/setpriv ./usr/bin
 install -p /usr/lib/libcap-ng.so.0 ./usr/lib
 install -p /usr/lib/libbsd.so.0 ./usr/lib
 install -p /usr/lib/libmd.so.0 ./usr/lib
