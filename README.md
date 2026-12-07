@@ -76,7 +76,7 @@ have a file containing those on your harddrive, you can not use this project.
 
 ## Pre-requisites
 
-The script is known to work with Python 3.10-3.13 versions.
+The script is known to work with Python 3.10-3.14 versions.
 
 ## Installation
 
