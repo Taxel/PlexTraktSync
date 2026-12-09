@@ -538,11 +538,11 @@ services:
 ```
 
 If you are running only one PlexTraktSync container, you need to make sure that
-the two jobs Ofelia jobs don't run at the same time. Ofelia skips scheduling a
+the two Ofelia jobs don't run at the same time. Ofelia skips scheduling a
 new job run if the previous job is still running.
 
 Depending on how long it takes for the job to run on your server you might have
-to keep the schedule of the two jobs seperated with a few minutes or a few
+to keep the schedule of the two jobs separated with a few minutes or a few
 hours. If you have two different PlexTraktSync containers in your docker
 compose, you can run them at the same time.
 
@@ -570,7 +570,7 @@ Usage: plextraktsync [OPTIONS] COMMAND [ARGS]...
 
 Options:
   --version              Print version and exit
-  --no-cache             Disable cache in for Trakt HTTP requests
+  --no-cache             Disable cache for Trakt HTTP requests
   --no-progressbar       Disable progressbar
   --batch-delay INTEGER  Time in seconds between each collection batch submit
                          to Trakt  [default: 5]
@@ -578,11 +578,14 @@ Options:
   --help                 Show this message and exit.
 
 Commands:
+  auth               Show Plex and Trakt authentication status
   bug-report         Create a pre-populated GitHub issue with information...
   cache              Manage and analyze Requests Cache.
   clear-collections  Clear Movies and Shows collections in Trakt
+  compare-libraries  Compare two Plex Libraries
   config             Print user config for debugging and bug reports.
   download           Downloads movie or subtitles to a local directory
+  healthcheck        Check health of PlexTraktSync services.
   imdb-import        Import IMDB ratings from CSV file.
   info               Print application and environment version info
   inspect            Inspect details of an object
@@ -611,19 +614,19 @@ Usage: plextraktsync sync [OPTIONS]
   Perform sync between Plex and Trakt
 
 Options:
-  --sync [all|movies|shows|watchlist]
+  --sync [all|movies|tv|shows|watchlist]
                                   Specify what to sync  [default: all]
   --help                          Show this message and exit.
 ```
 
 ### Compare libraries
 
-Use `compare library` to compare two Plex libraries and report shared items by matching Plex GUIDs/external IDs.
+Use `compare-libraries` to compare two Plex libraries and report shared items by matching Plex GUIDs/external IDs.
 
 The command takes two required library selectors, one for the first/source library and one for the second/comparison library:
 
 ```
-plextraktsync compare library --library1 <server>/<library> --library2 <server>/<library> [--match-watched]
+plextraktsync compare-libraries --library1 <server>/<library> --library2 <server>/<library> [--match-watched]
 ```
 
 Each selector must use the Plex server name from `servers.yml`, followed by `/`, followed by either:
@@ -634,7 +637,7 @@ Each selector must use the Plex server name from `servers.yml`, followed by `/`,
 For example, if `Movies` is section `2`, both of these are valid:
 
 ```
-plextraktsync compare library --library1 Example1/Movies --library2 Example1/2
+plextraktsync compare-libraries --library1 Example1/Movies --library2 Example1/2
 ```
 
 The first library (`--library1`) is the source side of the comparison, and the second library (`--library2`) is the comparison target.
@@ -658,20 +661,20 @@ The `--match-watched` flag changes which items are eligible for matching: when s
 Practical example: to compare a temporary old-movies library against your main Movies library and find movies that already exist in the main library, put the old/temporary library on the left and the main library on the right:
 
 ```
-plextraktsync compare library --library1 "PlexServer/Old Movies" --library2 "PlexServer/Movies"
+plextraktsync compare-libraries --library1 "PlexServer/Old Movies" --library2 "PlexServer/Movies"
 ```
 
 In that setup, `Old Movies` is the first/source library and `Movies` is the second/comparison library.
 
 ```
-➔ plextraktsync compare library --help
-Usage: plextraktsync compare library [OPTIONS]
+➔ plextraktsync compare-libraries --help
+Usage: plextraktsync compare-libraries [OPTIONS]
 
   Compare two Plex Libraries
 
 Options:
-  --library1 TEXT       Plex Server/Plex Library name from servers.yml
-  --library2 TEXT       Plex Server/Plex Library name from servers.yml
+  --library1 TEXT       Plex Server/Plex Library name from servers.yml  [required]
+  --library2 TEXT       Plex Server/Plex Library name from servers.yml  [required]
   --match-watched       Match only watched items
   --help                Show this message and exit.
 ```
@@ -689,7 +692,9 @@ Support for unmatched shows is not yet implemented.
 
 The info command can be used to print package versions,
 account information,
-locations of Cache, Config and Logs directories
+locations of Cache, Config and Logs directories.
+
+Historical example output (from an older release; see [Pre-requisites](#pre-requisites) for supported Python versions):
 
 ```
 $ plextraktsync info
@@ -715,7 +720,7 @@ which is useful when debugging problems and reporting issues.
   - https://app.plex.tv/desktop/#!/server/53aff62c4bb6027c1ada814d417e83ccdf4d5045/details?key=/library/metadata/123
 - Plex Discover URL:
   - https://app.plex.tv/desktop/#!/provider/tv.plex.provider.discover/details?key=/library/metadata/5d7768258718ba001e311845
-- Id from from your Plex Media Server:
+- ID from your Plex Media Server:
   - `123`
 
 ```
