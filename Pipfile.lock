@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "15fee8c16ee27e563da91a202154b42e99072b8c76dedd32a64ff1228b03e96b"
+            "sha256": "deda3b26d638d763b87612f8b63da8d6eec77126e66974ab835dc2339a63438b"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -278,12 +278,12 @@
         },
         "idna": {
             "hashes": [
-                "sha256:13c8b14853c5c336eaab526f3390817e9c8fcd8fa175abdd1a7480a5c94f99cb",
-                "sha256:387ab0bbea1ee7a196ea5b24eb007bad0242cc3127fe96713939942bc9e720d7"
+                "sha256:136575f565152762663bf6bd8c7f11b78fc2e31c9b7bc2305c5a7bc61b7788ed",
+                "sha256:31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4"
             ],
             "index": "pypi",
             "markers": "python_version >= '3.10'",
-            "version": "==3.21"
+            "version": "==3.22"
         },
         "inquirerpy": {
             "hashes": [
