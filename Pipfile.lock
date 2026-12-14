@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "deda3b26d638d763b87612f8b63da8d6eec77126e66974ab835dc2339a63438b"
+            "sha256": "e918096e55e3b1fa099ccc834d1d0c1485ca020a66fd1e6165b4cdff39dc8c30"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -328,12 +328,12 @@
         },
         "platformdirs": {
             "hashes": [
-                "sha256:c6b188e03ffd4dfe1bf8c4bcb47cd94711af244a9852dbff60297bd753684d5d",
-                "sha256:d0d3a23e7ff282cfa94b77f5a22b81030dcb68ba0430f90c74f4bd8d090782ea"
+                "sha256:07e98f10d92bf06a67da3ed7c0ddaf972b44d2325294e42e63bf7ac56eb98207",
+                "sha256:4c3da89ceb5c706064290a7c1e38bda618f8efeeecb10b738312a35ed6d9e2f0"
             ],
             "index": "pypi",
             "markers": "python_version >= '3.11'",
-            "version": "==4.14.9"
+            "version": "==4.14.10"
         },
         "plexapi": {
             "hashes": [
