@@ -103,8 +103,9 @@ class TraktUserList:
         trakt = factory.trakt_api
         username = trakt.me.username
         if self.list_type == "personal" and self.username == username:
-            # For user's personal lists, use the user's personal list endpoint
-            user_list = trakt.get_personal_list(username, self.name)
+            # A renamed list can retain its original slug. Pytrakt slugifies even numeric IDs.
+            identifier = str(self.trakt_id) if self.trakt_id is not None else self.name
+            user_list = trakt.get_personal_list(username, identifier)
             self.logger.info(f"Downloaded private personal Trakt list '{user_list.name}' ({len(user_list)} items)")
             return user_list.description, self.build_dict_from_raw_items(user_list)
         elif not self.is_private:
