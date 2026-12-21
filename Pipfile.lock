@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "aba7c9c05a7427f1d8f9c1256bc958eaea6e43e9f23b36cb65c781800ee1713e"
+            "sha256": "0e7c4a0ab43cd6bd12669f93ff68d3c2f078657ad5b4a3c8c4499741a2d40808"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -497,12 +497,12 @@
         },
         "requests-cache": {
             "hashes": [
-                "sha256:79b72d5ac5143992d1836ad78f4d8e65666061dd44e220548caab3723089826b",
-                "sha256:c8df20ff874ebfc026959e3874e6c12bd6724934cdb10925915908453d4b17e4"
+                "sha256:7d79041362dbe07d407ea467f7a5429181a1a6dc31c14dc12c7db0734d9f12bb",
+                "sha256:f5c262b2ed7004c87aa426d4b01c6db07982779bc237fb6549bd29914d40eed2"
             ],
             "index": "pypi",
             "markers": "python_version >= '3.8'",
-            "version": "==1.3.3"
+            "version": "==1.4.0"
         },
         "requests-oauthlib": {
             "hashes": [
