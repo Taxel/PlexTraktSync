@@ -166,6 +166,8 @@ class WatchStateUpdater(SetWindowTitle):
     def on_error(self, error: Error):
         self.logger.error(error.msg)
         self.scrobblers.clear()
+        # Plex reuses session keys after a restart
+        self.session_media.clear()
         if self.sessions is not None:
             self.sessions.clear()
 
