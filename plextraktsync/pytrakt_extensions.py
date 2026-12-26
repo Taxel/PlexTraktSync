@@ -53,7 +53,8 @@ class SeasonProgress:
         elif episode not in self.episodes:
             return False
         last_watched_at = airs_date(self.episodes[episode].last_watched_at)
-        if reset_at and reset_at > last_watched_at:
+        # NB: an episode added by AllShowsProgress.add() has no date, it was just marked as watched
+        if reset_at and last_watched_at and reset_at > last_watched_at:
             return False
         return self.episodes[episode].get_completed()
 

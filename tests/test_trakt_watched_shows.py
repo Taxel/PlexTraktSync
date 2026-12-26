@@ -51,3 +51,15 @@ def test_watched_shows_reports_episode_completion_from_progress_data():
     assert watched.get_completed(20, 1, 1) is True
     assert watched.get_completed(10, 1, 2) is False
     assert watched.get_completed(999, 1, 1) is False
+
+
+def test_episode_marked_as_watched_after_show_reset():
+    show = make_watched_progress(10, "show-one")
+    show["reset_at"] = "2026-01-10T12:00:00.000Z"
+    show["seasons"][0]["episodes"] = [{"number": 1, "plays": 1, "last_watched_at": "2026-01-01T12:00:00.000Z"}]
+    watched = AllShowsProgress([show])
+    assert watched.get_completed(10, 1, 1) is False
+
+    # Same call as TraktApi.mark_watched, a second copy of the episode in Plex checks it again
+    watched.add(10, 1, 1)
+    assert watched.get_completed(10, 1, 1) is True
