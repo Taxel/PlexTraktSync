@@ -1,6 +1,8 @@
 #!/usr/bin/env python3 -m pytest
 from __future__ import annotations
 
+from unittest.mock import patch
+
 from plextraktsync.plex.PlexLibraryItem import PlexLibraryItem
 from tests.conftest import factory, make
 
@@ -43,3 +45,14 @@ def test_tv_lookup_none():
     assert guid.provider == "none"
     assert guid.id == "68178"
     assert m.type == "show"
+
+
+def test_matching_items_remain_interchangeable_as_dict_keys():
+    item = PlexLibraryItem(make(guid="plex://show/1", guids=[make(id="tmdb://1"), make(id="tvdb://2")], type="show"))
+    match = PlexLibraryItem(make(guid="tvdb://2", type="show"))
+
+    # Keep hash arguments alive so Python cannot recycle a temporary object's address.
+    with patch("plextraktsync.plex.PlexLibraryItem.hash", wraps=hash, create=True):
+        tasks = {item: 1}
+        assert tasks[item] == 1
+        assert tasks.pop(match) == 1
