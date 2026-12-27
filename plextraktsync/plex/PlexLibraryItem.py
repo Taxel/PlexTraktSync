@@ -64,22 +64,9 @@ class PlexLibraryItem(RichMarkup):
     def get_guids(self):
         return self.item.guids
 
-    def __eq__(self, other: PlexLibraryItem):
-        """
-        Compare with other PlexLibraryItem.
-        Items are equal if one of their guids matches
-        """
-        if other is None:
-            return False
-        for guid in self.guids:
-            for other_guid in other.guids:
-                if guid == other_guid:
-                    return True
-        return False
-
-    def __hash__(self):
-        # Any shared GUID makes two items equal, so no individual GUID or set can distinguish their hashes.
-        return 0
+    def matches(self, other: PlexLibraryItem) -> bool:
+        """Shared GUIDs can match different library entries without making them interchangeable cache keys."""
+        return self.type == other.type and any(guid in other.guids for guid in self.guids)
 
     @cached_property
     def guids(self):
