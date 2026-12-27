@@ -21,20 +21,21 @@ class TraktWatchList:
         return len(self.watchlist)
 
     def __contains__(self, m: Media):
-        return m.trakt_id in self.idmap
+        return (m.media_type, m.trakt_id) in self.idmap
 
     def __delitem__(self, m: Media):
-        for i in (i for i, tm in enumerate(self.watchlist) if tm.trakt == m.trakt_id):
+        for i in (i for i, tm in enumerate(self.watchlist) if (tm.media_type, tm.trakt) == (m.media_type, m.trakt_id)):
             del self.watchlist[i]
 
-        del self.idmap[m.trakt_id]
+        del self.idmap[m.media_type, m.trakt_id]
 
     @cached_property
     @flatten_dict
-    def idmap(self) -> dict[int]:
+    def idmap(self) -> dict[tuple[str, int], None]:
         """
-        Return a map of trakt_id of Trakt Watchlist items.
+        Return a map of (media_type, trakt_id) of Trakt Watchlist items.
+        Trakt numbers movies and shows separately, so the id alone is not unique.
         We use dict() rather than set() to be able to remove items from it.
         """
         for tm in self.watchlist:
-            yield tm.trakt, None
+            yield (tm.media_type, tm.trakt), None
