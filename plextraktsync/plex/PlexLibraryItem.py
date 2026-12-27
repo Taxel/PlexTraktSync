@@ -78,7 +78,8 @@ class PlexLibraryItem(RichMarkup):
         return False
 
     def __hash__(self):
-        return hash((guid.provider, guid.id) for guid in self.guids)
+        # Any shared GUID makes two items equal, so no individual GUID or set can distinguish their hashes.
+        return 0
 
     @cached_property
     def guids(self):
