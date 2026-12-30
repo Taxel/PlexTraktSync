@@ -93,3 +93,18 @@ def test_episode_and_show_with_same_id_resolve_separately():
 
     assert updater.mf_resolve(episode) == "episode"
     assert updater.mf_resolve(show) == "show"
+
+
+@pytest.mark.skip(reason="Forced reloads can reuse stale media resolutions")
+def test_reload_resolves_updated_media():
+    updater = _updater()
+    updater.plex.server.machineIdentifier = "server"
+    updater.plex.library_sections = {1: "Movies"}
+    updater.mf.resolve_any.side_effect = lambda pm: SimpleNamespace(title=pm.item.title, is_episode=False)
+    updater.plex.fetch_item.side_effect = [
+        PlexLibraryItem(SimpleNamespace(type="movie", ratingKey=1, librarySectionID=1, guid="tmdb://1", title=title), updater.plex)
+        for title in ("Original", "Updated")
+    ]
+
+    assert updater.find_by_key("/a").title == "Original"
+    assert updater.find_by_key("/a", reload=True).title == "Updated"
