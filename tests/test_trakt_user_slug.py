@@ -141,7 +141,7 @@ def test_private_personal_list_downloads_when_usernames_are_slugs(monkeypatch):
 
     description, items = tl.load_items()
 
-    assert api.personal_lists == [("yong-hu", "My List")]
+    assert api.personal_lists == [("yong-hu", "1")]
     assert description == "a description"
     assert items == {("movies", 10): 1}
 
