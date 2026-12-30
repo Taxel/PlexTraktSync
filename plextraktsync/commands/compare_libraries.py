@@ -50,7 +50,7 @@ async def load_movies(walker1, walker2):
 def get_pairs(movies1, movies2):
     for pm1 in movies1:
         for pm2 in movies2:
-            if pm1 == pm2:
+            if pm1.matches(pm2):
                 yield pm1, pm2
 
 
