@@ -2,12 +2,9 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-import pytest
-
 from plextraktsync.watch.ProgressBar import ProgressBar
 
 
-@pytest.mark.skip(reason="Stopping unknown playback creates a new progress task")
 def test_stop_unknown_item_leaves_display_untouched():
     bar = ProgressBar()
     bar.progress = MagicMock()
