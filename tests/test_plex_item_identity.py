@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import asyncio
 from types import SimpleNamespace
 
 import pytest
 
+from plextraktsync.commands.compare_libraries import get_pairs, load_movies
 from plextraktsync.plex.PlexLibraryItem import PlexLibraryItem
 
 
@@ -43,3 +45,18 @@ def test_entry_identity_survives_metadata_refresh():
     entries = {item}
     item.item.guids = []
     assert item in entries
+
+
+def test_library_comparison_pairs_each_edition_once():
+    def walker(*items):
+        async def movies():
+            for item in items:
+                yield item
+
+        return SimpleNamespace(get_plex_movies=movies)
+
+    first = walker(movie("a", 1, "tmdb://1"), movie("a", 1, "tmdb://1"))
+    second = walker(movie("b", 2, "tmdb://1"), movie("b", 3, "tmdb://1"), movie("b", 4, "tmdb://2"))
+    libraries = asyncio.run(load_movies(first, second))
+
+    assert sorted((a.key, b.key) for a, b in get_pairs(*libraries)) == [(1, 2), (1, 3)]
