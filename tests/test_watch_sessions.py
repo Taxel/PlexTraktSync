@@ -95,7 +95,6 @@ def test_episode_and_show_with_same_id_resolve_separately():
     assert updater.mf_resolve(show) == "show"
 
 
-@pytest.mark.skip(reason="Forced reloads can reuse stale media resolutions")
 def test_reload_resolves_updated_media():
     updater = _updater()
     updater.plex.server.machineIdentifier = "server"
