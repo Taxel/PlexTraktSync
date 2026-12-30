@@ -4,8 +4,6 @@ from __future__ import annotations
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-import pytest
-
 from plextraktsync.plex.PlexLibraryItem import PlexLibraryItem
 from plextraktsync.watch.events import Error, PlaySessionStateNotification
 from plextraktsync.watch.WatchStateUpdater import WatchStateUpdater
@@ -65,12 +63,20 @@ def test_playback_continues_after_reconnect():
     assert _scrobbled(updater) == ["A", "A", "A"]
 
 
-@pytest.mark.skip(reason="#2664: unstable progress keys interrupt the final scrobble")
 def test_stop_finishes_scrobble_with_progress_enabled():
     updater = _updater(progress=True)
     updater.progressbar.progress = MagicMock()
     updater.set_window_title = MagicMock()
-    episode = SimpleNamespace(type="episode", ratingKey=1, guid="tmdb://1", title="A", grandparentTitle="Show", seasonEpisode="s01e01", year=2026)
+    episode = SimpleNamespace(
+        _server=updater.plex.server,
+        type="episode",
+        ratingKey=1,
+        guid="tmdb://1",
+        title="A",
+        grandparentTitle="Show",
+        seasonEpisode="s01e01",
+        year=2026,
+    )
     media = SimpleNamespace(plex=PlexLibraryItem(episode, updater.plex), trakt="a", title="A")
     scrobbler = MagicMock()
     updater.scrobblers = {"a": scrobbler}
@@ -84,12 +90,11 @@ def test_stop_finishes_scrobble_with_progress_enabled():
     scrobbler.stop.assert_called_once_with(99)
 
 
-@pytest.mark.skip(reason="Shared provider IDs can conflate distinct Plex entries")
 def test_episode_and_show_with_same_id_resolve_separately():
     updater = _updater()
     updater.mf.resolve_any.side_effect = lambda item: item.type
-    episode = PlexLibraryItem(SimpleNamespace(type="episode", ratingKey=1, guid="tmdb://1"), updater.plex)
-    show = PlexLibraryItem(SimpleNamespace(type="show", ratingKey=2, guid="tmdb://1"), updater.plex)
+    episode = PlexLibraryItem(SimpleNamespace(_server=updater.plex.server, type="episode", ratingKey=1, guid="tmdb://1"), updater.plex)
+    show = PlexLibraryItem(SimpleNamespace(_server=updater.plex.server, type="show", ratingKey=2, guid="tmdb://1"), updater.plex)
 
     assert updater.mf_resolve(episode) == "episode"
     assert updater.mf_resolve(show) == "show"
@@ -101,7 +106,9 @@ def test_reload_resolves_updated_media():
     updater.plex.library_sections = {1: "Movies"}
     updater.mf.resolve_any.side_effect = lambda pm: SimpleNamespace(title=pm.item.title, is_episode=False)
     updater.plex.fetch_item.side_effect = [
-        PlexLibraryItem(SimpleNamespace(type="movie", ratingKey=1, librarySectionID=1, guid="tmdb://1", title=title), updater.plex)
+        PlexLibraryItem(
+            SimpleNamespace(_server=updater.plex.server, type="movie", ratingKey=1, librarySectionID=1, guid="tmdb://1", title=title), updater.plex
+        )
         for title in ("Original", "Updated")
     ]
 

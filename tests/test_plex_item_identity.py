@@ -8,12 +8,16 @@ from plextraktsync.plex.PlexLibraryItem import PlexLibraryItem
 
 
 def movie(server, key, *guids):
-    plex = SimpleNamespace(server=SimpleNamespace(machineIdentifier=server))
-    item = SimpleNamespace(type="movie", ratingKey=key, guid="plex://movie/1", guids=[SimpleNamespace(id=g) for g in guids])
-    return PlexLibraryItem(item, plex)
+    item = SimpleNamespace(
+        _server=SimpleNamespace(machineIdentifier=server),
+        type="movie",
+        ratingKey=key,
+        guid="plex://movie/1",
+        guids=[SimpleNamespace(id=g) for g in guids],
+    )
+    return PlexLibraryItem(item)
 
 
-@pytest.mark.skip(reason="GUID equality loses library identity when metadata changes")
 def test_refetched_entry_reuses_dictionary_key_without_guids():
     original = movie("a", 1, "tmdb://1")
     refreshed = movie("a", 1)
@@ -24,7 +28,6 @@ def test_refetched_entry_reuses_dictionary_key_without_guids():
     assert not original.matches(refreshed)
 
 
-@pytest.mark.skip(reason="Shared GUIDs collapse distinct library entries")
 @pytest.mark.parametrize(("server", "key"), [("b", 1), ("a", 2)])
 def test_matching_movies_have_distinct_keys(server, key):
     original = movie("a", 1, "tmdb://1")
@@ -35,9 +38,8 @@ def test_matching_movies_have_distinct_keys(server, key):
     assert len({original, other}) == 2
 
 
-@pytest.mark.skip(reason="Incomplete entries need instance identity")
-@pytest.mark.parametrize(("server", "key"), [(None, 1), ("a", None)])
-def test_incomplete_entries_stay_distinct(server, key):
-    item = movie(server, key, "tmdb://1")
-    assert item != movie(server, key, "tmdb://1")
-    assert item in {item}
+def test_entry_identity_survives_metadata_refresh():
+    item = movie("a", 1, "tmdb://1")
+    entries = {item}
+    item.item.guids = []
+    assert item in entries

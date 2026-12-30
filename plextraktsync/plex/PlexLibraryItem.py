@@ -68,21 +68,17 @@ class PlexLibraryItem(RichMarkup):
         """Match media across libraries by a shared GUID within the same media type."""
         return self.type == other.type and any(guid in other.guids for guid in self.guids)
 
-    def __eq__(self, other: PlexLibraryItem):
-        """
-        Compare with other PlexLibraryItem.
-        Items are equal if one of their guids matches
-        """
-        if other is None:
-            return False
-        for guid in self.guids:
-            for other_guid in other.guids:
-                if guid == other_guid:
-                    return True
-        return False
+    @cached_property
+    def _identity(self):
+        return self.item._server.machineIdentifier, self.key
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, PlexLibraryItem):
+            return NotImplemented
+        return self._identity == other._identity
 
     def __hash__(self):
-        return hash((guid.provider, guid.id) for guid in self.guids)
+        return hash(self._identity)
 
     @cached_property
     def guids(self):
