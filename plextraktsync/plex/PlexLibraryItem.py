@@ -64,6 +64,10 @@ class PlexLibraryItem(RichMarkup):
     def get_guids(self):
         return self.item.guids
 
+    def matches(self, other: PlexLibraryItem) -> bool:
+        """Match media across libraries by a shared GUID within the same media type."""
+        return self.type == other.type and any(guid in other.guids for guid in self.guids)
+
     def __eq__(self, other: PlexLibraryItem):
         """
         Compare with other PlexLibraryItem.
