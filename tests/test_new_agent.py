@@ -43,3 +43,14 @@ def test_tv_lookup_none():
     assert guid.provider == "none"
     assert guid.id == "68178"
     assert m.type == "show"
+
+
+def test_matching_items_have_distinct_identities():
+    server = make(machineIdentifier="server")
+    item = PlexLibraryItem(make(_server=server, ratingKey=1, guid="plex://show/1", guids=[make(id="tmdb://1"), make(id="tvdb://2")], type="show"))
+    match = PlexLibraryItem(make(_server=server, ratingKey=2, guid="tvdb://2", type="show"))
+
+    assert item.matches(match)
+    assert match.matches(item)
+    assert len({item, match}) == 2
+    assert not item.matches(PlexLibraryItem(make(guid="tvdb://2", type="episode")))
