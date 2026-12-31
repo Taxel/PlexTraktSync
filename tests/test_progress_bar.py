@@ -2,7 +2,22 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
+from rich.progress import Progress
+
 from plextraktsync.watch.ProgressBar import ProgressBar
+
+
+def test_play_updates_existing_paused_session():
+    bar = ProgressBar()
+    bar.progress = Progress()
+
+    bar.pause("1", "First", 10)
+    (task,) = bar.progress.tasks
+    assert (task.description, task.completed, task.fields["play_state"]) == ("First", 10, bar.ICONS["paused"])
+
+    bar.play("1", "Second", 20)
+    assert bar.progress.task_ids == [task.id]
+    assert (task.description, task.completed, task.fields["play_state"]) == ("Second", 20, bar.ICONS["playing"])
 
 
 def test_stop_unknown_session_leaves_display_untouched():
