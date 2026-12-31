@@ -153,6 +153,7 @@ class WatchStateUpdater(SetWindowTitle):
     def find_by_key(self, key: str, reload=False):
         if reload:
             self.fetch_item.cache_clear()
+            self.mf_resolve.cache_clear()
 
         pm: PlexLibraryItem = self.fetch_item(key)
         if not pm:

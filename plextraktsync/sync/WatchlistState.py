@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from os import path, replace
 
 from plextraktsync.factory import logging
@@ -80,7 +80,7 @@ class WatchlistState:
     def save(self, items: dict[str, Presence], unresolved: int = 0) -> None:
         document = self._read_document() or {"version": SCHEMA_VERSION, "scopes": {}}
         document.setdefault("scopes", {})[self.scope] = {
-            "synced_at": datetime.now(timezone.utc).isoformat(),
+            "synced_at": datetime.now(UTC).isoformat(),
             "unresolved": unresolved,
             "items": {key: {"trakt": presence.trakt, "plex": presence.plex} for key, presence in items.items()},
         }
