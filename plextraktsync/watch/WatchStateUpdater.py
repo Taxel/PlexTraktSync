@@ -298,14 +298,14 @@ class WatchStateUpdater(SetWindowTitle):
 
         if state == "playing":
             if self.progressbar is not None:
-                self.progressbar.play(event.session_key, m.plex.title, percent)
+                self.progressbar.play(event, m.plex, percent)
             self.set_window_title(f"Watching {m.title}")
 
             return self.scrobblers[tm].update(percent)
 
         if state == "paused":
             if self.progressbar is not None:
-                self.progressbar.pause(event.session_key, m.plex.title, percent)
+                self.progressbar.pause(event, m.plex, percent)
             self.reset_title()
 
             return self.scrobblers[tm].pause(percent)

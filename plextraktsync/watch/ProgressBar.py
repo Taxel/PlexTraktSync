@@ -1,8 +1,13 @@
 from __future__ import annotations
 
 from functools import cached_property
+from typing import TYPE_CHECKING
 
 from plextraktsync.factory import factory
+
+if TYPE_CHECKING:
+    from plextraktsync.plex.PlexLibraryItem import PlexLibraryItem
+    from plextraktsync.watch.events import PlaySessionStateNotification
 
 
 class ProgressBar(dict):
@@ -52,13 +57,13 @@ class ProgressBar(dict):
 
         return task
 
-    def play(self, session_key: str, title: str, progress: float):
-        task_id = self[session_key]
-        self.progress.update(task_id, description=title, completed=progress, play_state=self.ICONS["playing"])
+    def play(self, event: PlaySessionStateNotification, m: PlexLibraryItem, progress: float):
+        task_id = self[event.session_key]
+        self.progress.update(task_id, description=m.title, completed=progress, play_state=self.ICONS["playing"])
 
-    def pause(self, session_key: str, title: str, progress: float):
-        task_id = self[session_key]
-        self.progress.update(task_id, description=title, completed=progress, play_state=self.ICONS["paused"])
+    def pause(self, event: PlaySessionStateNotification, m: PlexLibraryItem, progress: float):
+        task_id = self[event.session_key]
+        self.progress.update(task_id, description=m.title, completed=progress, play_state=self.ICONS["paused"])
 
     def stop(self, session_key: str):
         task_id = self.pop(session_key, None)
