@@ -65,6 +65,6 @@ class ProgressBar(dict):
         self.progress.update(task_id, completed=progress, play_state=self.ICONS["paused"])
 
     def stop(self, m: PlexLibraryItem):
-        task_id = self[m]
-        self.progress.remove_task(task_id)
-        del self[m]
+        task_id = self.pop(m, None)
+        if task_id is not None:
+            self.progress.remove_task(task_id)
