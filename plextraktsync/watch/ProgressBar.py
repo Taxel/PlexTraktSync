@@ -1,12 +1,8 @@
 from __future__ import annotations
 
 from functools import cached_property
-from typing import TYPE_CHECKING
 
 from plextraktsync.factory import factory
-
-if TYPE_CHECKING:
-    from plextraktsync.plex.PlexLibraryItem import PlexLibraryItem
 
 
 class ProgressBar(dict):
@@ -51,20 +47,24 @@ class ProgressBar(dict):
 
         return progress
 
-    def __missing__(self, m: PlexLibraryItem):
-        self[m] = task = self.progress.add_task(m.title, play_state="")
+    def _task(self, session_key: str, title: str):
+        if session_key not in self:
+            self[session_key] = self.progress.add_task(title, play_state="")
+        return self[session_key]
 
-        return task
-
-    def play(self, m: PlexLibraryItem, progress: float):
-        task_id = self[m]
+    def play(self, session_key: str, title: str, progress: float):
+        task_id = self._task(session_key, title)
         self.progress.update(task_id, completed=progress, play_state=self.ICONS["playing"])
 
-    def pause(self, m: PlexLibraryItem, progress: float):
-        task_id = self[m]
+    def pause(self, session_key: str, title: str, progress: float):
+        task_id = self._task(session_key, title)
         self.progress.update(task_id, completed=progress, play_state=self.ICONS["paused"])
 
-    def stop(self, m: PlexLibraryItem):
-        task_id = self.pop(m, None)
+    def stop(self, session_key: str):
+        task_id = self.pop(session_key, None)
         if task_id is not None:
             self.progress.remove_task(task_id)
+
+    def clear(self):
+        for session_key in list(self):
+            self.stop(session_key)
