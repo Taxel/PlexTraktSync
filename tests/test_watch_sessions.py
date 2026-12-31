@@ -4,6 +4,9 @@ from __future__ import annotations
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
+import pytest
+from rich.progress import Progress
+
 from plextraktsync.plex.PlexLibraryItem import PlexLibraryItem
 from plextraktsync.watch.events import Error, PlaySessionStateNotification
 from plextraktsync.watch.WatchStateUpdater import WatchStateUpdater
@@ -31,8 +34,8 @@ def _media(title):
     return SimpleNamespace(title=title, plex=plex)
 
 
-def _play(key, state="playing"):
-    return PlaySessionStateNotification(key=key, state=state, sessionKey="1", viewOffset=1000, clientIdentifier="player")
+def _play(key, state="playing", *, session="1", offset=1000):
+    return PlaySessionStateNotification(key=key, state=state, sessionKey=session, viewOffset=offset, clientIdentifier="player")
 
 
 def _scrobbled(updater):
@@ -114,3 +117,50 @@ def test_reload_resolves_updated_media():
 
     assert updater.find_by_key("/a").title == "Original"
     assert updater.find_by_key("/a", reload=True).title == "Updated"
+
+
+@pytest.fixture
+def watching():
+    updater = _updater(progress=True)
+    updater.progressbar.progress = Progress()
+    updater.set_window_title = MagicMock()
+    updater.scrobblers = MagicMock()
+    items = {}
+    for key in ("A", "B"):
+        plex = MagicMock(title=key)
+        plex.watch_progress.side_effect = lambda offset: offset / 1000
+        items[key] = SimpleNamespace(title=key, plex=plex, trakt=key)
+    updater.find_by_key = items.get
+    return updater
+
+
+@pytest.mark.parametrize("stopped", ["1", "2"])
+def test_shared_media_keeps_other_session_progress(watching, stopped):
+    bar = watching.progressbar
+    watching.on_play(_play("A", session="1", offset=90000))
+    watching.on_play(_play("A", session="2", offset=20000))
+    watching.on_play(_play("A", "paused", session="2", offset=25000))
+
+    def rows():
+        return [(task.completed, task.fields["play_state"]) for task in bar.progress.tasks]
+
+    playing = (90, bar.ICONS["playing"])
+    paused = (25, bar.ICONS["paused"])
+    assert rows() == [playing, paused]
+    watching.on_play(_play("A", "stopped", session=stopped))
+    assert rows() == [paused if stopped == "1" else playing]
+
+
+def test_reconnect_reuses_session_with_new_title(watching):
+    watching.on_play(_play("A"))
+    watching.on_error(Error(msg="Server closed connection"))
+    assert not watching.progressbar.progress.tasks
+    assert not watching.progressbar
+    watching.on_play(_play("B"))
+    assert [task.description for task in watching.progressbar.progress.tasks] == ["B"]
+
+
+def test_error_before_playback_does_not_start_display():
+    updater = _updater(progress=True)
+    updater.on_error(Error(msg="Server closed connection"))
+    assert "progress" not in vars(updater.progressbar)
