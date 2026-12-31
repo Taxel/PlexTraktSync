@@ -47,18 +47,18 @@ class ProgressBar(dict):
 
         return progress
 
-    def _task(self, session_key: str, title: str):
-        if session_key not in self:
-            self[session_key] = self.progress.add_task(title, play_state="")
-        return self[session_key]
+    def __missing__(self, session_key: str):
+        self[session_key] = task = self.progress.add_task("", play_state="")
+
+        return task
 
     def play(self, session_key: str, title: str, progress: float):
-        task_id = self._task(session_key, title)
-        self.progress.update(task_id, completed=progress, play_state=self.ICONS["playing"])
+        task_id = self[session_key]
+        self.progress.update(task_id, description=title, completed=progress, play_state=self.ICONS["playing"])
 
     def pause(self, session_key: str, title: str, progress: float):
-        task_id = self._task(session_key, title)
-        self.progress.update(task_id, completed=progress, play_state=self.ICONS["paused"])
+        task_id = self[session_key]
+        self.progress.update(task_id, description=title, completed=progress, play_state=self.ICONS["paused"])
 
     def stop(self, session_key: str):
         task_id = self.pop(session_key, None)
