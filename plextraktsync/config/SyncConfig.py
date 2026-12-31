@@ -102,6 +102,10 @@ class SyncConfig:
             ]
         )
 
+    @property
+    def plex_online(self):
+        return self.config.get("plex_online", False)
+
     @cached_property
     def watchlist_mirror(self):
         return self.get("plex_to_trakt", "watchlist_mirror")
