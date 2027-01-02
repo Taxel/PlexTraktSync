@@ -56,15 +56,22 @@ class ProgressBar(dict):
 
         return task
 
-    def play(self, m: PlexLibraryItem, progress: float):
-        task_id = self[m]
+    def _task_id(self, m: PlexLibraryItem, key=None):
+        task_key = m if key is None else key
+        if task_key not in self:
+            self[task_key] = self.progress.add_task(m.title, play_state="")
+        return self[task_key]
+
+    def play(self, m: PlexLibraryItem, progress: float, key=None):
+        task_id = self._task_id(m, key)
         self.progress.update(task_id, completed=progress, play_state=self.ICONS["playing"])
 
-    def pause(self, m: PlexLibraryItem, progress: float):
-        task_id = self[m]
+    def pause(self, m: PlexLibraryItem, progress: float, key=None):
+        task_id = self._task_id(m, key)
         self.progress.update(task_id, completed=progress, play_state=self.ICONS["paused"])
 
-    def stop(self, m: PlexLibraryItem):
-        task_id = self.pop(m, None)
+    def stop(self, m: PlexLibraryItem, key=None):
+        task_key = m if key is None else key
+        task_id = self.pop(task_key, None)
         if task_id is not None:
             self.progress.remove_task(task_id)
