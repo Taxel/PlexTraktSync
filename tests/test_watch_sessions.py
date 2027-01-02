@@ -114,3 +114,39 @@ def test_reload_resolves_updated_media():
 
     assert updater.find_by_key("/a").title == "Original"
     assert updater.find_by_key("/a", reload=True).title == "Updated"
+
+
+def test_stopping_one_session_keeps_other_session_progress():
+    from rich.progress import Progress
+
+    updater = _updater(progress=True)
+    updater.set_window_title = MagicMock()
+    updater.progressbar.progress = Progress()
+    plex_item = MagicMock(title="Movie")
+    plex_item.watch_progress.side_effect = lambda offset: offset / 1000
+    media = SimpleNamespace(title="Movie", plex=plex_item, trakt=MagicMock())
+    updater.find_by_key = lambda key: media
+
+    def send(session, state, percent):
+        updater.on_play(
+            PlaySessionStateNotification(
+                key="/library/metadata/1",
+                sessionKey=session,
+                clientIdentifier=session,
+                state=state,
+                viewOffset=percent * 1000,
+            )
+        )
+
+    with patch("plextraktsync.trakt.ScrobblerProxy.ScrobblerProxy.queue"):
+        send("1", "playing", 90)
+        send("2", "playing", 20)
+        assert [task.completed for task in updater.progressbar.progress.tasks] == [90.0, 20.0]
+
+        send("1", "stopped", 99)
+        assert "2" in updater.session_media
+        assert [task.completed for task in updater.progressbar.progress.tasks] == [20.0]
+
+        send("2", "stopped", 99)
+        assert not updater.session_media
+        assert not updater.progressbar.progress.tasks
